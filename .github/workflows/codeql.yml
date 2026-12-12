@@ -1,0 +1,59 @@
+name: CodeQL
+# Security scanning (OJ-436). Replaces GitHub's "Default" setup, which couldn't build the iPhone code (Capacitor
+# wasn't installed) and only read the Android code. Both are built here the same way ci.yml builds them.
+# No Ruby: the only Ruby file is the podspec.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 20 * * 0' # Mondays about 7 am Sydney
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: actions, os: ubuntu-latest, build-mode: none }
+          - { language: javascript-typescript, os: ubuntu-latest, build-mode: none }
+          - { language: java-kotlin, os: ubuntu-latest, build-mode: manual }
+          - { language: swift, os: macos-latest, build-mode: manual }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        if: matrix.build-mode == 'manual'
+        with:
+          node-version: 22
+          cache: npm
+      # No Gradle cache: CodeQL only sees code that is actually compiled during this run.
+      - uses: actions/setup-java@v6
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+        if: matrix.build-mode == 'manual'
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - name: Build the Android library
+        if: matrix.language == 'java-kotlin'
+        working-directory: android
+        run: ./gradlew clean assembleDebug --no-daemon --no-build-cache
+      - name: Build the iPhone code
+        if: matrix.language == 'swift'
+        run: xcodebuild -scheme CapacitorGameServices -destination generic/platform=iOS build
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

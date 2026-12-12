@@ -1,7 +1,6 @@
 name: CodeQL
-# Security scanning (OJ-436). Replaces GitHub's "Default" setup, which couldn't build the iPhone code (Capacitor
-# wasn't installed) and only read the Android code. Both are built here the same way ci.yml builds them.
-# No Ruby: the only Ruby file is the podspec.
+# Security scanning (OJ-436). Replaces GitHub's "Default" setup, which only read the Android code; it's built here.
+# No Swift: scanning it needs a Mac runner (owner, 13 Dec 2026). No Ruby: the only Ruby file is the podspec.
 on:
   push:
     branches: [main]
@@ -54,28 +53,3 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
-  # Swift takes about 19 minutes to scan, so pull requests don't wait for it: merges to main and the weekly run only.
-  analyze-swift:
-    name: Analyze (swift)
-    if: github.event_name != 'pull_request'
-    runs-on: macos-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: github/codeql-action/init@v4
-        with:
-          languages: swift
-          build-mode: manual
-      - name: Build the iPhone code
-        run: xcodebuild -scheme CapacitorGameServices -destination generic/platform=iOS build
-      - uses: github/codeql-action/analyze@v4
-        with:
-          category: /language:swift

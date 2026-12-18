@@ -1,5 +1,8 @@
 package au.com.dzk.gameservices;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Plain helpers with no Android or Capacitor in them, so they can be unit tested. */
 public final class GameServices {
 
@@ -19,5 +22,14 @@ public final class GameServices {
     public static long scoreFor(double score) {
         if (Double.isNaN(score) || score <= 0) return 0;
         return (long) Math.floor(score);
+    }
+
+    /** The IDs whose state is the "unlocked" one, from parallel lists of IDs and states. */
+    public static List<String> unlockedIds(List<String> ids, List<Integer> states, int unlockedState) {
+        List<String> unlocked = new ArrayList<>();
+        for (int i = 0; i < ids.size() && i < states.size(); i++) {
+            if (states.get(i) == unlockedState) unlocked.add(ids.get(i));
+        }
+        return unlocked;
     }
 }

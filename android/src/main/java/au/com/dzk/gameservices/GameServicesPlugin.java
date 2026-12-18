@@ -2,6 +2,7 @@ package au.com.dzk.gameservices;
 
 import android.app.Activity;
 import android.content.Intent;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
@@ -12,7 +13,11 @@ import com.google.android.gms.games.AuthenticationResult;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
+import com.google.android.gms.games.achievement.Achievement;
+import com.google.android.gms.games.achievement.AchievementBuffer;
 import com.google.android.gms.tasks.Task;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Google Play Games Services v2 for Capacitor (see definitions.ts for what each call does).
@@ -163,6 +168,37 @@ public class GameServicesPlugin extends Plugin {
             if (steps > 0) PlayGames.getAchievementsClient(getActivity()).setSteps(id, steps);
             call.resolve();
         });
+    }
+
+    @PluginMethod
+    public void getUnlockedAchievements(PluginCall call) {
+        // Not signed in, or Play Games can't be asked: an empty list, never a failure.
+        whenSignedIn(call, () ->
+            PlayGames.getAchievementsClient(getActivity())
+                .load(true)
+                .addOnCompleteListener((task) -> {
+                    List<String> unlocked = new ArrayList<>();
+                    if (task.isSuccessful() && task.getResult() != null) {
+                        AchievementBuffer buffer = task.getResult().get();
+                        if (buffer != null) {
+                            try {
+                                List<String> ids = new ArrayList<>();
+                                List<Integer> states = new ArrayList<>();
+                                for (Achievement a : buffer) {
+                                    ids.add(a.getAchievementId());
+                                    states.add(a.getState());
+                                }
+                                unlocked = GameServices.unlockedIds(ids, states, Achievement.STATE_UNLOCKED);
+                            } finally {
+                                buffer.release();
+                            }
+                        }
+                    }
+                    JSObject r = new JSObject();
+                    r.put("achievementIds", new JSArray(unlocked));
+                    call.resolve(r);
+                })
+        );
     }
 
     /** Runs `then` if a player is signed in; otherwise resolves quietly, so games can call without checking. */

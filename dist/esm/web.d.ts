@@ -9,6 +9,9 @@ export declare class GameServicesWeb extends WebPlugin implements GameServicesPl
     submitScore(): Promise<void>;
     unlockAchievement(): Promise<void>;
     setAchievementProgress(): Promise<void>;
+    getUnlockedAchievements(): Promise<{
+        achievementIds: string[];
+    }>;
     showLeaderboard(): Promise<void>;
     showAchievements(): Promise<void>;
 }

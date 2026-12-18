@@ -62,6 +62,8 @@ if (signedIn) {
 await GameServices.submitScore({ leaderboardId: 'points', score: 1234 });
 await GameServices.unlockAchievement({ achievementId: 'first_win' });
 await GameServices.setAchievementProgress({ achievementId: 'win_100', percent: 37 });
+// After a reinstall or on a new phone: which achievements does this player already have?
+const { achievementIds } = await GameServices.getUnlockedAchievements();
 await GameServices.showLeaderboard({ leaderboardId: 'points' });
 ```
 
@@ -112,6 +114,7 @@ CI runs all of these on every pull request: Linux for the web and Android, and a
 * [`submitScore(...)`](#submitscore)
 * [`unlockAchievement(...)`](#unlockachievement)
 * [`setAchievementProgress(...)`](#setachievementprogress)
+* [`getUnlockedAchievements()`](#getunlockedachievements)
 * [`showLeaderboard(...)`](#showleaderboard)
 * [`showAchievements()`](#showachievements)
 * [Interfaces](#interfaces)
@@ -212,6 +215,21 @@ with 100 steps; iPhone takes the percentage directly. Progress never goes backwa
 | Param         | Type                                                     |
 | ------------- | -------------------------------------------------------- |
 | **`options`** | <code>{ achievementId: string; percent: number; }</code> |
+
+--------------------
+
+
+### getUnlockedAchievements()
+
+```typescript
+getUnlockedAchievements() => Promise<{ achievementIds: string[]; }>
+```
+
+The IDs of the achievements this player has already unlocked (100% on iPhone, unlocked on Android), so a game can
+light them again after a reinstall or on a new phone. Resolves an empty list when nobody is signed in, on the web,
+or if the platform can't be asked; it never reports an achievement that isn't unlocked.
+
+**Returns:** <code>Promise&lt;{ achievementIds: string[]; }&gt;</code>
 
 --------------------
 

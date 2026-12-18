@@ -18,4 +18,14 @@ class GameServicesTests: XCTestCase {
         XCTAssertEqual(GameServices.progress(requested: 30, current: 60), 60)
         XCTAssertEqual(GameServices.progress(requested: 70, current: 60), 70)
     }
+
+    func testOnlyFullyEarnedAchievementsAreUnlocked() {
+        let ids = GameServices.unlockedIdentifiers([
+            (identifier: "done", percent: 100),
+            (identifier: "half", percent: 50),
+            (identifier: "none", percent: 0)
+        ])
+        XCTAssertEqual(ids, ["done"])
+        XCTAssertEqual(GameServices.unlockedIdentifiers([]), [])
+    }
 }

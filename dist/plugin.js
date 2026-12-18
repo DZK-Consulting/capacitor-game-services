@@ -29,6 +29,9 @@ var capacitorGameServices = (function (exports, core) {
         async setAchievementProgress() {
             /* nothing to update on the web */
         }
+        async getUnlockedAchievements() {
+            return { achievementIds: [] };
+        }
         async showLeaderboard() {
             /* no platform screen on the web */
         }

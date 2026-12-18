@@ -15,6 +15,7 @@ public class GameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unlockAchievement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setAchievementProgress", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getUnlockedAchievements", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showAchievements", returnType: CAPPluginReturnPromise)
     ]
@@ -132,6 +133,15 @@ public class GameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
             GKAchievement.report([achievement]) { error in
                 if let error = error { call.reject(error.localizedDescription, "ERROR", error) } else { call.resolve() }
             }
+        }
+    }
+
+    @objc func getUnlockedAchievements(_ call: CAPPluginCall) {
+        // Not signed in, or Game Center can't be asked: an empty list, never a failure.
+        guard player.isAuthenticated else { call.resolve(["achievementIds": [String]()]); return }
+        GKAchievement.loadAchievements { achievements, _ in
+            let pairs = (achievements ?? []).map { (identifier: $0.identifier, percent: $0.percentComplete) }
+            call.resolve(["achievementIds": GameServices.unlockedIdentifiers(pairs)])
         }
     }
 

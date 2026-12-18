@@ -88,6 +88,14 @@ export interface GameServicesPlugin {
         achievementId: string;
         percent: number;
     }): Promise<void>;
+    /**
+     * The IDs of the achievements this player has already unlocked (100% on iPhone, unlocked on Android), so a game can
+     * light them again after a reinstall or on a new phone. Resolves an empty list when nobody is signed in, on the web,
+     * or if the platform can't be asked; it never reports an achievement that isn't unlocked.
+     */
+    getUnlockedAchievements(): Promise<{
+        achievementIds: string[];
+    }>;
     /** Shows the platform's own leaderboard screen: one board, or all of them. */
     showLeaderboard(options?: {
         leaderboardId?: string;

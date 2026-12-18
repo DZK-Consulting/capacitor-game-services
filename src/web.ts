@@ -30,6 +30,10 @@ export class GameServicesWeb extends WebPlugin implements GameServicesPlugin {
     /* nothing to update on the web */
   }
 
+  async getUnlockedAchievements(): Promise<{ achievementIds: string[] }> {
+    return { achievementIds: [] };
+  }
+
   async showLeaderboard(): Promise<void> {
     /* no platform screen on the web */
   }

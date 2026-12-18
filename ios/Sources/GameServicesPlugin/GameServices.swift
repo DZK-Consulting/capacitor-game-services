@@ -17,4 +17,9 @@ public enum GameServices {
     public static func progress(requested: Double, current: Double) -> Double {
         return max(min(max(requested, 0), 100), current)
     }
+
+    /// The identifiers of the achievements that are fully earned (100%), from (identifier, percent) pairs.
+    public static func unlockedIdentifiers(_ achievements: [(identifier: String, percent: Double)]) -> [String] {
+        return achievements.filter { $0.percent >= 100 }.map { $0.identifier }
+    }
 }
